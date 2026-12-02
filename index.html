@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WonderLens — Interactive Travel &amp; Landmark Explorer</title>
+  <meta
+    name="description"
+    content="Upload a travel photo or explore iconic world landmarks with an interactive AI assistant, historical timelines, insider secrets, and mini-quizzes."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Decorative subtle background blobs -->
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-3" aria-hidden="true"></div>
+
+  <!-- Navigation Bar -->
+  <header class="navbar" id="top">
+    <div class="container navbar-inner">
+      <a href="#top" class="brand" aria-label="WonderLens Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polygon points="14.8 9.2 13.4 13.4 9.2 14.8 10.6 10.6 14.8 9.2"></polygon>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>WonderLens</strong>
+          <small>Landmark Explorer</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="#samples" class="nav-link">Sample Places</a>
+        <a href="#studio" class="nav-link">Upload &amp; AI</a>
+        <a href="#dashboard" class="nav-link">Place Dashboard</a>
+        <a href="#quiz" class="nav-link">Mini-Quiz</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="mode-status-pill" id="navModeBtn" title="Configure AI mode or Gemini API key">
+          <span class="status-dot"></span>
+          <span id="navModeText">Demo Analyzer</span>
+        </button>
+        <button
+          type="button"
+          class="nav-toggle"
+          id="navToggle"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="navLinks"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero + Pre-loaded Sample Destinations -->
+    <section class="hero-section" id="samples">
+      <div class="container">
+        <div class="hero-header">
+          <div class="hero-badge">
+            <span class="sparkle" aria-hidden="true">&#10022;</span>
+            AI-Powered Travel &amp; Monument Companion
+          </div>
+          <h1>Snap any landmark. <span class="gradient-text">Uncover its living story.</span></h1>
+          <p class="hero-subtitle">
+            Upload your own travel photo or click a world wonder below to launch live AI identification,
+            interactive historical timelines, hidden visitor secrets, and a knowledge mini-quiz.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#studio" class="btn btn-primary" id="heroUploadBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              Upload a Landmark Photo
+            </a>
+            <a href="#dashboard" class="btn btn-ghost">Explore Active Dashboard</a>
+          </div>
+        </div>
+
+        <!-- 4 Pre-loaded Sample Destinations -->
+        <div class="samples-wrapper">
+          <div class="section-label-row">
+            <div>
+              <span class="eyebrow">Instant Click-to-Test</span>
+              <h2>Pre-Loaded Sample Destinations</h2>
+            </div>
+            <p class="section-hint">Click any destination to test the AI Assistant, Dashboard &amp; Quiz immediately.</p>
+          </div>
+          <div class="samples-grid" id="samplesGrid" role="list">
+            <!-- Rendered dynamically by app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Photo Upload & AI Landmark Assistant Studio -->
+    <section class="studio-section" id="studio">
+      <div class="container">
+        <div class="section-label-row">
+          <div>
+            <span class="eyebrow">Photo Recognition &amp; Chat</span>
+            <h2>Photo Upload &amp; AI Landmark Assistant</h2>
+          </div>
+          <div class="mode-switcher-wrap">
+            <div class="segmented-control" role="group" aria-label="AI Identification Mode">
+              <button type="button" class="seg-btn active" data-mode="demo" id="modeDemoBtn">
+                Demo Analyzer
+              </button>
+              <button type="button" class="seg-btn" data-mode="gemini" id="modeGeminiBtn">
+                Gemini Live AI
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-grid">
+          <!-- Left Column: Drag & Drop Upload + Live Preview + API Key Box -->
+          <div class="studio-left">
+            <!-- Prominent Drag-and-Drop / Click-to-Upload Box -->
+            <div
+              class="dropzone"
+              id="dropzone"
+              tabindex="0"
+              role="button"
+              aria-label="Upload a landmark photo by clicking or dragging and dropping an image file"
+            >
+              <input type="file" id="photoInput" accept="image/*" hidden />
+              <div class="dropzone-content">
+                <div class="dropzone-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="5" width="18" height="14" rx="3"></rect>
+                    <circle cx="8.5" cy="10.5" r="1.5"></circle>
+                    <path d="M21 15l-4.5-4.5a2 2 0 0 0-2.8 0L6 18"></path>
+                  </svg>
+                </div>
+                <h3>Drag &amp; drop a monument photo here</h3>
+                <p>or <span class="upload-link">click to browse</span> from your device (JPG, PNG, WebP)</p>
+                <div class="dropzone-tips">
+                  <span>Tip: Name files like <em>eiffel.jpg</em> or <em>petra.png</em> in Demo Mode, or add a Gemini key for any photo!</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Image Preview Card -->
+            <div class="preview-card" id="previewCard">
+              <div class="preview-media-wrap">
+                <img id="previewImage" src="" alt="Selected landmark preview" />
+                <div class="preview-overlay-top">
+                  <span class="confidence-badge" id="confidenceBadge">Sample Loaded</span>
+                  <button type="button" class="icon-pill-btn" id="reanalyzeBtn" title="Run AI analysis again on this photo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="23 4 23 10 17 10"></polyline>
+                      <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                    </svg>
+                    Identify Place
+                  </button>
+                </div>
+                <div class="analyzing-overlay" id="analyzingOverlay" hidden>
+                  <div class="scanner-line"></div>
+                  <div class="analyzing-pill">
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span id="analyzingText">Analyzing architectural features...</span>
+                  </div>
+                </div>
+              </div>
+              <div class="preview-meta">
+                <div class="preview-meta-text">
+                  <strong id="previewTitle">Taj Mahal</strong>
+                  <span id="previewSource">Sample Destination • Agra, India</span>
+                </div>
+                <div class="palette-dots" id="paletteDots" title="Extracted visual color palette"></div>
+              </div>
+            </div>
+
+            <!-- Optional Gemini API Key Card -->
+            <div class="api-key-card" id="apiKeyCard">
+              <div class="api-key-header">
+                <div>
+                  <h3>
+                    <span class="key-badge" aria-hidden="true">AI</span>
+                    Optional Gemini API Key
+                  </h3>
+                  <p>Paste a Google Gemini API key to unlock live photo recognition &amp; open-ended vision Q&amp;A.</p>
+                </div>
+                <span class="api-status-tag" id="apiStatusTag">Demo Mode Active</span>
+              </div>
+
+              <div class="api-input-row">
+                <div class="input-with-toggle">
+                  <input
+                    type="password"
+                    id="geminiKeyInput"
+                    placeholder="Paste Gemini API key (AIza...)"
+                    autocomplete="off"
+                    aria-label="Optional Gemini API Key"
+                  />
+                  <button type="button" class="toggle-vis-btn" id="toggleKeyVisBtn" aria-label="Show or hide API key">
+                    Show
+                  </button>
+                </div>
+                <button type="button" class="btn btn-secondary" id="saveKeyBtn">Activate Key</button>
+                <button type="button" class="btn btn-ghost-sm" id="clearKeyBtn" hidden>Clear</button>
+              </div>
+              <p class="api-feedback" id="apiFeedback" role="status"></p>
+            </div>
+          </div>
+
+          <!-- Right Column: Interactive AI Place Assistant Panel -->
+          <div class="assistant-panel" id="assistantPanel">
+            <div class="assistant-header">
+              <div class="assistant-identity">
+                <div class="assistant-avatar" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3l1.9 5.8L20 10.5l-6.1 1.7L12 18l-1.9-5.8L4 10.5l6.1-1.7L12 3z"></path>
+                  </svg>
+                </div>
+                <div>
+                  <h3>AI Place Assistant</h3>
+                  <p id="assistantSubhead">Identifying &amp; answering questions about <strong id="assistantLandmarkName">Taj Mahal</strong></p>
+                </div>
+              </div>
+              <button type="button" class="btn btn-ghost-sm" id="resetChatBtn">New Chat</button>
+            </div>
+
+            <!-- Landmark Quick Picker Banner (shown when unknown upload is in Demo Mode) -->
+            <div class="demo-match-bar" id="demoMatchBar" hidden>
+              <span>Unrecognized photo in Demo Mode — pick a close match or switch to Gemini Live AI:</span>
+              <div class="demo-match-chips" id="demoMatchChips"></div>
+            </div>
+
+            <!-- Chat Feed -->
+            <div class="chat-messages" id="chatMessages" aria-live="polite">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Suggested Follow-up Prompt Chips -->
+            <div class="prompt-chips" id="promptChips" aria-label="Suggested questions">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Chat Input Form -->
+            <form class="chat-form" id="chatForm">
+              <input
+                type="text"
+                id="chatInput"
+                placeholder="Ask about architecture, best photo spots, tickets, or hidden secrets..."
+                autocomplete="off"
+                aria-label="Ask the AI Place Assistant a follow-up question"
+              />
+              <button type="submit" class="btn btn-primary send-btn" id="sendChatBtn" aria-label="Send message">
+                <span>Ask</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Organized Place Information Dashboard -->
+    <section class="dashboard-section" id="dashboard">
+      <div class="container">
+        <!-- Place Hero Banner -->
+        <div class="place-banner" id="placeBanner">
+          <div class="place-banner-main">
+            <div class="place-tags" id="placeTags"></div>
+            <h2 id="dashTitle">Taj Mahal</h2>
+            <p class="place-tagline" id="dashTagline">An ivory-white marble poem of symmetry on the Yamuna River.</p>
+          </div>
+          <div class="place-banner-actions">
+            <div class="place-coords" id="dashCoords">27.1751° N, 78.0421° E</div>
+            <a href="#quiz" class="btn btn-light">Take Landmark Quiz &darr;</a>
+          </div>
+        </div>
+
+        <!-- Dashboard Tab Bar -->
+        <div class="dashboard-tabs" role="tablist" aria-label="Place information sections">
+          <button
+            type="button"
+            class="tab-btn active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-overview"
+            id="tab-overview"
+            data-tab="overview"
+          >
+            <span class="tab-icon" aria-hidden="true">&#127757;</span>
+            Overview &amp; Quick Facts
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-history"
+            id="tab-history"
+            data-tab="history"
+          >
+            <span class="tab-icon" aria-hidden="true">&#9203;</span>
+            Detailed History
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-highlights"
+            id="tab-highlights"
+            data-tab="highlights"
+          >
+            <span class="tab-icon" aria-hidden="true">&#10024;</span>
+            Visitor Highlights
+          </button>
+        </div>
+
+        <!-- Tab Panels -->
+        <div class="tab-panels">
+          <!-- Panel 1: Overview & Quick Facts -->
+          <div class="tab-panel active" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+            <div class="facts-grid" id="factsGrid">
+              <!-- 4 vibrant fact cards: Location, Era Built, Architectural Style, Fun Trivia -->
+            </div>
+            <div class="overview-lower-grid">
+              <article class="narrative-card">
+                <h3>About This Landmark</h3>
+                <p id="overviewSummary"></p>
+              </article>
+              <aside class="snapshot-card">
+                <h3>Traveler Snapshot</h3>
+                <ul class="snapshot-list" id="snapshotList"></ul>
+              </aside>
+            </div>
+          </div>
+
+          <!-- Panel 2: Detailed History (Interactive Timeline) -->
+          <div class="tab-panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+            <div class="timeline-shell">
+              <div class="timeline-header">
+                <div>
+                  <h3>Interactive Historical Timeline</h3>
+                  <p>Select any milestone node or use the step controls to trace how this monument evolved.</p>
+                </div>
+                <div class="timeline-controls">
+                  <button type="button" class="btn btn-ghost-sm" id="prevEventBtn">&larr; Previous Era</button>
+                  <button type="button" class="btn btn-ghost-sm" id="nextEventBtn">Next Era &rarr;</button>
+                </div>
+              </div>
+              <div class="timeline-rail" id="timelineRail" role="listbox" aria-label="Historical eras">
+                <!-- Timeline milestone buttons -->
+              </div>
+              <article class="timeline-detail-card" id="timelineDetailCard">
+                <!-- Active milestone details -->
+              </article>
+            </div>
+          </div>
+
+          <!-- Panel 3: Visitor Highlights (Must-See Spots & Secrets) -->
+          <div class="tab-panel" id="panel-highlights" role="tabpanel" aria-labelledby="tab-highlights" hidden>
+            <div class="highlights-intro">
+              <h3>Must-See Spots &amp; Insider Secrets</h3>
+              <p>Explore iconic vantage points and tap <strong>Reveal Secret</strong> on any card to uncover lesser-known details.</p>
+            </div>
+            <div class="highlights-grid" id="highlightsGrid">
+              <!-- Highlight cards -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Test Your Knowledge Interactive Mini-Quiz -->
+    <section class="quiz-section" id="quiz">
+      <div class="container">
+        <div class="quiz-card" id="quizCard">
+          <div class="quiz-top-bar">
+            <div>
+              <span class="eyebrow">Test Your Knowledge</span>
+              <h2 id="quizTitle">Taj Mahal Mini-Quiz</h2>
+            </div>
+            <div class="quiz-stats">
+              <span class="quiz-progress-text" id="quizProgressText">Question 1 of 3</span>
+              <span class="quiz-score-pill" id="quizScorePill">Score: 0</span>
+            </div>
+          </div>
+
+          <div class="quiz-progress-track" aria-hidden="true">
+            <div class="quiz-progress-fill" id="quizProgressFill"></div>
+          </div>
+
+          <div class="quiz-body" id="quizBody">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>WonderLens</strong>
+        <span>Interactive Travel &amp; Landmark Explorer</span>
+      </div>
+      <div class="footer-links">
+        <a href="#samples">Samples</a>
+        <a href="#studio">Photo AI</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#quiz">Quiz</a>
+      </div>
+      <p class="footer-note">Built with HTML, CSS &amp; JavaScript • Works offline in Demo Mode or live with your Gemini API key.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
